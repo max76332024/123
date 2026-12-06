@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>金融科技力語音複習</title>
+<title>金融科技力語音複習（分享版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -105,7 +105,7 @@ const Q=[
 ["概論","金融穩定委員會（FSB）對金融科技（FinTech）的定義，最接近下列何者？",["專指網路銀行","由技術帶動的金融創新，可產生新商業模式、應用、流程或產品，並對金融市場與服務造成重大影響","僅指加密貨幣","金融機構的資訊部門"],1,"FSB 的定義重點是「技術帶動的金融創新」，範圍涵蓋商業模式、應用、流程與產品，不只限於某一種技術。"],
 ["監理","臺灣的「監理沙盒」是依據哪一部法律建立？",["銀行法","電子支付機構管理條例","金融科技發展與創新實驗條例","洗錢防制法"],2,"金融科技發展與創新實驗條例於 2018 年施行，讓業者在風險可控的範圍內，暫時豁免部分法規責任進行創新實驗。"],
 ["監理","監理沙盒的主要精神是什麼？",["永久免除金融法規","在有限期間與範圍內、風險可控下測試創新業務","讓業者不必保護消費者","只允許銀行申請"],1,"沙盒是有期限、有範圍、有消費者保護的實驗機制，非金融業者也能申請，不是永久豁免。"],
-["監理","RegTech 與 SupTech 的差別，下列何者正確？",["兩者完全相同","RegTech 是監理機關使用，SupTech 是業者使用","RegTech 多指業者用科技做法遵，SupTech 指監理機關用科技做監理","兩者都只用於保險業"],2,"RegTech 是法遵科技，業者用來滿足法規要求；SupTech 是監理科技，由監理機關使用。"],
+["監理","關於 SupTech，下列敘述何者正確？",["是保險業專用的科技","是監理機關運用科技來執行監理","是取代所有金融法規的技術","只用於加密貨幣交易"],1,"SupTech 是監理機關用科技來監理，例如要求業者線上申報、遠距即時監控。業者用科技來滿足法規要求則稱為法遵科技。各教材對 RegTech 的中文譯法不太一致，作答時要看清楚題目的定義。"],
 ["開放銀行","臺灣開放銀行第一階段開放的是哪一類資料？",["交易面資訊","消費者個人帳戶資訊","公開資料查詢，例如產品與利率資訊","信用卡卡號"],2,"三階段依序是：一、公開資料查詢；二、消費者資訊查詢，需取得客戶同意；三、交易面資訊。"],
 ["開放銀行","開放銀行第二階段「消費者資訊查詢」最重要的前提是？",["取得客戶同意","金融機構自行決定","第三方業者付費即可","只限企業客戶"],0,"第二階段涉及個人資料，必須經過客戶同意與授權，才能透過 API 分享給第三方服務提供者（TSP）。"],
 ["開放銀行","開放銀行中，金融機構與第三方服務業者交換資料，主要透過何種技術？",["傳真","API 應用程式介面","實體光碟","人工抄寫"],1,"Open API 是開放銀行的核心技術，讓不同系統以標準化方式安全交換資料。"],
@@ -156,9 +156,10 @@ const N=[
 ["財富管理與保險科技","機器人理財依演算法配置資產並自動再平衡。UBI 車險依駕駛里程與行為計價。參數型保險在地震規模或降雨量等參數達標時直接理賠。"],
 ["資安與身分","零信任：永不信任，持續驗證。網路釣魚屬於社交工程，DDoS 用大量流量癱瘓服務。FIDO 以生物辨識取代密碼。eKYC 是線上認識客戶。去識別化用來保護個人隱私。"]
 ];
+Q.forEach(q=>{const a=q[2][q[3]],o=q[2];for(let x=o.length-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[o[x],o[y]]=[o[y],o[x]]}q[3]=o.indexOf(a)});
 const $=id=>document.getElementById(id),L="ABCD";
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let rec=store.get("ftk-rec",{}),mode="quiz",list=[],i=0,picked=null,run=0;
+let rec=store.get("ftk-share",{}),mode="quiz",list=[],i=0,picked=null,run=0;
 const ss=window.speechSynthesis;
 if(!ss)$("nov").classList.remove("hide");
 const topics=[...new Set(Q.map(q=>q[0]))];
@@ -187,7 +188,7 @@ function render(){const b=$("body");
  const q=Q[list[i]];$("pos").textContent=`${q[0]}｜第 ${i+1} / ${list.length} 題`;
  b.innerHTML=`<p class="q">${q[1]}</p><div class="opts">${q[2].map((o,k)=>`<button class="opt${picked===null?"":k===q[3]?" ok":k===picked?" bad":""}" data-k="${k}"><b>${L[k]}</b><span>${o}</span></button>`).join("")}</div>`+(picked===null?"":`<div class="exp"><strong>${picked===q[3]?"答對了":"答案是 "+L[q[3]]}</strong>　${q[4]}</div>`);
  b.querySelectorAll(".opt").forEach(el=>el.onclick=()=>answer(+el.dataset.k))}
-function mark(k,ok){const r=rec[k]||{c:0,w:0};ok?r.c++:r.w++;if(ok&&mode==="wrong")r.w=0;rec[k]=r;store.set("ftk-rec",rec);stats()}
+function mark(k,ok){const r=rec[k]||{c:0,w:0};ok?r.c++:r.w++;if(ok&&mode==="wrong")r.w=0;rec[k]=r;store.set("ftk-share",rec);stats()}
 async function answer(k){if(picked!==null||mode==="auto")return;stop();const idx=list[i],q=Q[idx];picked=k;mark(idx,k===q[3]);render();const id=run;await say((k===q[3]?"答對了。":"答錯了，答案是 "+L[q[3]]+"。")+q[4],id)}
 async function play(){stop();const id=run;
  if(!list.length)return;
