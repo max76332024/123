@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金融科技力語音複習（分享版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm study companion, clear and exam-focused
+   IDEA: a central bank bulletin that reads itself aloud
+   PICTURE: the live question card with a speaking meter, large at the top
+   COLOUR and TYPE: white, ink, one deep teal; Noto Serif TC titles + Noto Sans TC
+   LAYOUT: title band, then player card (question, options, controls), then progress and mistakes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eeee);--mut:light-dark(#5b6168,#9aa8aa);--rule:light-dark(#dde1e3,#24302f);--teal:light-dark(#0b5d63,#4fb3b9);--card:light-dark(#f4f7f7,#121c1e);--ok:light-dark(#0b6b3a,#5fcf8f);--bad:light-dark(#a3242f,#ff8a93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1100px;margin:0 auto}
+h1{font:600 clamp(30px,5vw,46px)/1.1 "Noto Serif TC",serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mut);margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
+button,select{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:10px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.tab{background:none;border:1px solid var(--rule);padding:0 16px}
+.tab[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.stage{background:var(--card);border-top:4px solid var(--teal);border-radius:14px;padding:clamp(18px,3vw,34px)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px;align-items:center}
+.meter{display:flex;gap:4px;align-items:flex-end;height:22px}
+.meter i{width:5px;height:5px;background:var(--teal);border-radius:2px;transition:height .15s}
+.speaking .meter i{animation:b .9s ease-in-out infinite}
+.meter i:nth-child(2){animation-delay:.15s}.meter i:nth-child(3){animation-delay:.3s}.meter i:nth-child(4){animation-delay:.45s}.meter i:nth-child(5){animation-delay:.6s}
+@keyframes b{0%,100%{height:5px}50%{height:22px}}
+@media(prefers-reduced-motion:reduce){.speaking .meter i{animation:none;height:14px}}
+.q{font:600 clamp(21px,3vw,28px)/1.4 "Noto Serif TC",serif;margin:12px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{text-align:start;background:var(--bg);border:1px solid var(--rule);padding:10px 14px;display:flex;gap:12px;align-items:flex-start}
+.opt b{color:var(--teal);flex:none}
+.opt.ok{border-color:var(--ok);box-shadow:inset 4px 0 var(--ok)}.opt.bad{border-color:var(--bad);box-shadow:inset 4px 0 var(--bad)}
+.exp{margin-top:16px;padding:14px 16px;background:var(--bg);border-radius:10px;border:1px solid var(--rule)}
+.exp strong{color:var(--teal)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.pri{background:var(--teal);color:#fff;border:0;padding:0 20px;font-weight:700}
+.sec{background:none;border:1px solid var(--rule);padding:0 16px}
+.set{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:16px;font-size:14px;color:var(--mut);align-items:center}
+.set label{display:flex;gap:8px;align-items:center}
+select{background:var(--bg);border:1px solid var(--rule);padding:0 10px}
+input[type=range]{accent-color:var(--teal);width:120px}
+.note{font-size:17px;white-space:pre-line}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.stats div{border-top:1px solid var(--rule);padding-top:8px}
+.stats span{display:block;font:600 clamp(24px,4vw,34px)/1.1 "Noto Serif TC",serif}
+.stats small{color:var(--mut)}
+.bars{margin-top:22px}.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar .t{height:10px;background:var(--rule);border-radius:5px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--teal)}
+.bar em{font-style:normal;text-align:right;color:var(--mut);white-space:nowrap}
+.wrong li{margin:8px 0}
+.warn{color:var(--bad);font-size:14px}
+.hide{display:none}
+.tip{font-size:14px;color:var(--mut);margin:14px 0 0}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>金融科技力 語音複習</h1>
+<p class="sub">按播放，題目、選項和解析都會念給你聽。通勤模式不用看螢幕，念完題目會停幾秒讓你想，再公布答案。</p>
+<p id="nov" class="warn hide">這個瀏覽器沒有語音朗讀功能，請改用 Chrome、Edge 或 Safari 開啟。</p>
+
+<div class="tabs" role="group" aria-label="模式">
+<button class="tab" data-m="quiz" aria-pressed="true">語音測驗</button>
+<button class="tab" data-m="auto" aria-pressed="false">通勤模式（免手動）</button>
+<button class="tab" data-m="notes" aria-pressed="false">聽重點整理</button>
+<button class="tab" data-m="wrong" aria-pressed="false">錯題本</button>
+</div>
+
+<section class="stage" id="stage">
+<div class="meta"><span id="pos"></span><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+<div id="body"></div>
+<div class="ctrl">
+<button class="pri" id="play">▶ 播放</button>
+<button class="sec" id="stop">■ 停止</button>
+<button class="sec" id="prev">上一題</button>
+<button class="sec" id="next">下一題</button>
+</div>
+<div class="set">
+<label>主題 <select id="topic"></select></label>
+<label>語速 <input type="range" id="rate" min="0.7" max="1.6" step="0.1" value="1"><span id="rv">1.0×</span></label>
+<label>思考秒數 <select id="wait"><option>3</option><option selected>6</option><option>10</option><option>15</option></select></label>
+<label>聲音 <select id="voice"></select></label>
+<label><input type="checkbox" id="shuf"> 隨機順序</label>
+</div>
+<p class="tip">想要更自然的聲音：電腦請用 Edge 瀏覽器，選名稱有「Natural」的聲音，例如 HsiaoChen 或 YunJhe。iPhone 可以在「設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文」下載「美佳」的加強版或高品質版，再回來選。換聲音時會先試念一句。</p>
+</section>
+
+<div class="stats">
+<div><span id="sDone">0</span><small>已作答</small></div>
+<div><span id="sRate">–</span><small>答對率</small></div>
+<div><span id="sWrong">0</span><small>錯題待複習</small></div>
+</div>
+<div class="bars" id="bars"></div>
+<p class="sub" style="font-size:13px;margin-top:18px">題目依金融科技力知識檢定常見範圍整理，作為練習用；法規細節請以金管會與金融研訓院最新公告為準。</p>
+</div>
+
+<script>
+{
+const Q=[
+["概論","金融穩定委員會（FSB）對金融科技（FinTech）的定義，最接近下列何者？",["專指網路銀行","由技術帶動的金融創新，可產生新商業模式、應用、流程或產品，並對金融市場與服務造成重大影響","僅指加密貨幣","金融機構的資訊部門"],1,"FSB 的定義重點是「技術帶動的金融創新」，範圍涵蓋商業模式、應用、流程與產品，不只限於某一種技術。"],
+["監理","臺灣的「監理沙盒」是依據哪一部法律建立？",["銀行法","電子支付機構管理條例","金融科技發展與創新實驗條例","洗錢防制法"],2,"金融科技發展與創新實驗條例於 2018 年施行，讓業者在風險可控的範圍內，暫時豁免部分法規責任進行創新實驗。"],
+["監理","監理沙盒的主要精神是什麼？",["永久免除金融法規","在有限期間與範圍內、風險可控下測試創新業務","讓業者不必保護消費者","只允許銀行申請"],1,"沙盒是有期限、有範圍、有消費者保護的實驗機制，非金融業者也能申請，不是永久豁免。"],
+["監理","關於 SupTech，下列敘述何者正確？",["是保險業專用的科技","是監理機關運用科技來執行監理","是取代所有金融法規的技術","只用於加密貨幣交易"],1,"SupTech 是監理機關用科技來監理，例如要求業者線上申報、遠距即時監控。業者用科技來滿足法規要求則稱為法遵科技。各教材對 RegTech 的中文譯法不太一致，作答時要看清楚題目的定義。"],
+["開放銀行","臺灣開放銀行第一階段開放的是哪一類資料？",["交易面資訊","消費者個人帳戶資訊","公開資料查詢，例如產品與利率資訊","信用卡卡號"],2,"三階段依序是：一、公開資料查詢；二、消費者資訊查詢，需取得客戶同意；三、交易面資訊。"],
+["開放銀行","開放銀行第二階段「消費者資訊查詢」最重要的前提是？",["取得客戶同意","金融機構自行決定","第三方業者付費即可","只限企業客戶"],0,"第二階段涉及個人資料，必須經過客戶同意與授權，才能透過 API 分享給第三方服務提供者（TSP）。"],
+["開放銀行","開放銀行中，金融機構與第三方服務業者交換資料，主要透過何種技術？",["傳真","API 應用程式介面","實體光碟","人工抄寫"],1,"Open API 是開放銀行的核心技術，讓不同系統以標準化方式安全交換資料。"],
+["純網銀","2019 年金管會核准幾家純網路銀行？",["一家","兩家","三家","五家"],2,"2019 年核准樂天國際商業銀行、將來銀行、連線商業銀行（LINE Bank）三家，最低實收資本額為新臺幣 100 億元。"],
+["純網銀","純網路銀行最主要的特色是？",["只能做企業金融","不設實體分行，主要透過網路與行動裝置提供服務","不受金管會監理","不能收存款"],1,"純網銀除總行與客服外不設實體分行，仍是持牌銀行，受銀行法規範並接受金管會監理。"],
+["區塊鏈","下列何者不是區塊鏈的主要特性？",["去中心化","不易竄改","可追溯","由單一機構可任意修改紀錄"],3,"區塊鏈透過分散式帳本與共識機制，讓資料不易竄改且可追溯，與單一機構任意修改正好相反。"],
+["區塊鏈","比特幣採用的共識機制是？",["工作量證明 PoW","權益證明 PoS","委託權益證明 DPoS","拜占庭容錯 PBFT"],0,"比特幣用工作量證明，礦工以算力解數學題爭取記帳權，缺點是耗能高。"],
+["區塊鏈","權益證明（PoS）相較於工作量證明（PoW）的主要優點是？",["更耗電","較節省能源","不需要任何節點","交易無法驗證"],1,"PoS 依持有的代幣數量與時間取得記帳權，不需大量運算，比 PoW 節能。以太坊在 2022 年轉為 PoS。"],
+["區塊鏈","最具代表性、支援智能合約的區塊鏈平台是？",["以太坊 Ethereum","比特幣早期版本","SWIFT","ATM 網路"],0,"以太坊讓開發者在鏈上部署智能合約，條件達成時程式自動執行，是 DeFi 與 NFT 的基礎。"],
+["區塊鏈","由多個特定機構共同管理、只有授權成員能參與的區塊鏈稱為？",["公有鏈","聯盟鏈","側鏈","閃電網路"],1,"公有鏈任何人可參與；私有鏈由單一機構管理；聯盟鏈由多個機構共同管理，常見於金融同業合作。"],
+["區塊鏈","所謂「51% 攻擊」是指？",["駭客掌握過半算力或權益，可能竄改交易或雙重支付","手續費超過 51%","51% 的使用者忘記密碼","交易速度降低 51%"],0,"當單一方控制超過一半的算力或權益，就可能操控共識、進行雙重支付。"],
+["區塊鏈","雜湊函數（Hash）的特性，下列何者正確？",["可從輸出反推原始資料","輸入稍有改變，輸出就會大幅不同","輸出長度隨輸入變長","每次相同輸入結果都不同"],1,"雜湊是單向函數、輸出長度固定，輸入微小變動就讓結果完全不同，所以能用來確認資料沒被竄改。"],
+["數位資產","穩定幣（Stablecoin）的主要特徵是？",["價格波動最大","價值錨定法幣或特定資產，以降低價格波動","由央行發行","不能交易"],1,"穩定幣通常錨定美元等法幣或資產，以維持價格穩定，但它由私人機構發行，不是央行貨幣。"],
+["數位資產","批發型央行數位貨幣（CBDC）主要用於？",["民眾日常小額消費","金融機構間大額支付與清算","遊戲點數","取代股票"],1,"零售型 CBDC 給一般民眾使用；批發型用於金融機構間的大額清算。我國央行持續研究數位新臺幣。"],
+["數位資產","NFT（非同質化代幣）的最大特點是？",["每一枚都可互換且等值","具有唯一性、不可互換，可用來表彰數位物品所有權","由銀行保證價值","只能用於支付"],1,"NFT 每一枚都獨一無二，常用於數位藝術、收藏品與會員憑證。"],
+["數位資產","DeFi（去中心化金融）的核心概念是？",["由中央銀行統一管理","透過區塊鏈與智能合約提供金融服務，減少傳統中介","只在實體分行營業","一定有存款保險"],1,"DeFi 以智能合約自動執行借貸、交易等服務，但也有合約漏洞、缺乏保障等風險。"],
+["數位資產","在臺灣，虛擬資產服務提供者（VASP）的洗錢防制主管機關是？",["中央銀行","金融監督管理委員會","經濟部","財政部"],1,"金管會是 VASP 洗錢防制的主管機關，業者須完成洗錢防制登記才能營業。"],
+["AI與大數據","大數據常說的 3V 特性不包括下列何者？",["Volume 大量","Velocity 快速","Variety 多樣","Vacation 休假"],3,"3V 是大量、快速、多樣，後來常再加上 Veracity 真實性與 Value 價值，成為 5V。"],
+["AI與大數據","用已標記「是否違約」的歷史資料訓練信用評分模型，屬於哪種機器學習？",["監督式學習","非監督式學習","強化式學習","無需資料"],0,"監督式學習使用有標籤的資料訓練，用來預測或分類，例如預測違約與否。"],
+["AI與大數據","把客戶依消費行為自動分成數群，但事先沒有標籤，屬於？",["監督式學習","非監督式學習（分群）","強化式學習","規則式系統"],1,"非監督式學習在沒有標籤的情況下找出資料結構，常見應用是客戶分群。"],
+["AI與大數據","生成式 AI 的「幻覺」（Hallucination）是指？",["模型運算過熱","產生看似合理但實際錯誤或捏造的內容","模型拒絕回答","模型速度變慢"],1,"幻覺是生成式 AI 的重要風險，金融業應用時需要人工覆核、資料驗證與適當治理。"],
+["AI與大數據","「聯邦學習」（Federated Learning）的最大優點是？",["資料集中到同一台伺服器","原始資料不離開各自機構，就能共同訓練模型","不需要模型","讓資料完全公開"],1,"聯邦學習只交換模型參數而非原始資料，有助於保護隱私，是隱私強化技術之一。"],
+["AI與大數據","金融業運用 AI 強調「可解釋性」，主要目的為何？",["讓模型跑更快","讓決策結果能被理解與說明，便於問責與保障消費者","減少資料量","提高廣告點擊"],1,"金管會的金融業運用 AI 指引強調透明與可解釋，例如拒絕貸款時應能說明理由。"],
+["雲端","直接透過網路使用供應商提供的應用軟體（如線上信箱），屬於哪種雲端服務？",["IaaS","PaaS","SaaS","DaaS 只限硬碟"],2,"IaaS 提供基礎設施，PaaS 提供開發平台，SaaS 直接提供軟體服務。"],
+["支付","2021 年修正施行的電子支付機構管理條例，重點之一是？",["禁止行動支付","將電子票證業務整併納入，擴大電子支付業務範圍","廢除儲值上限","只准銀行經營"],1,"這次修法把電子票證整併進電子支付條例，也開放跨機構互通、小額匯兌等業務。"],
+["支付","手機靠近感應機就能付款的行動支付，常用哪種技術？",["NFC 近場通訊","衛星定位","藍光光碟","傳真"],0,"NFC 是短距離無線通訊，常見於感應式行動支付；另一種主流方式是 QR Code 掃碼支付。"],
+["支付","P2P 借貸平台的主要角色是？",["吸收大眾存款再放款","透過網路平台媒合借款人與出借人","發行貨幣","保證每筆借款不會違約"],1,"P2P 平台扮演媒合角色，不是銀行，也不保證本金，投資人須自行承擔信用風險。"],
+["財富管理","機器人理財（Robo-Advisor）最主要的服務內容是？",["由真人逐一面談","依演算法提供自動化投資組合建議與再平衡","保證報酬","代客炒短線"],1,"機器人理財依投資人的風險屬性，用演算法配置資產並定期再平衡，具有低門檻、低成本的特色。"],
+["保險科技","UBI（Usage-Based Insurance）車險的計價方式是？",["固定保費","依實際駕駛里程與行為計算保費","依車子顏色","依投保人星座"],1,"UBI 透過車載裝置或手機蒐集駕駛數據，開得少、開得穩的人保費較低。"],
+["保險科技","參數型保險的特點是？",["需逐案勘查損失","當預先設定的參數（如地震規模、降雨量）達標就理賠","不能理賠","只有壽險可用"],1,"參數型保險以客觀指標觸發理賠，流程快、爭議少，適合天災保障。"],
+["資安","「零信任」（Zero Trust）架構的核心原則是？",["內網一律信任","永不信任，持續驗證","只裝防毒軟體","密碼越短越好"],1,"零信任不因位置而信任任何人或裝置，每次存取都要驗證身分與權限。"],
+["資安","駭客假冒銀行寄信，誘騙客戶點連結輸入帳密，屬於？",["DDoS 攻擊","網路釣魚（社交工程）","勒索軟體","硬體故障"],1,"網路釣魚利用人性弱點騙取資料，屬於社交工程；DDoS 是以大量流量癱瘓服務。"],
+["資安","在網路上以生物辨識或裝置驗證取代傳統密碼的國際標準是？",["FIDO","SWIFT","ISO 9001","GAAP"],0,"FIDO 標準以生物辨識、安全金鑰等方式做身分驗證，可降低密碼外洩風險。"],
+["身分與法遵","eKYC 指的是？",["電子化的認識客戶程序，線上完成身分驗證","電子發票","電子貨幣","電子郵件"],0,"eKYC 透過證件辨識、人臉比對等方式線上確認客戶身分，是數位開戶的關鍵。"],
+["身分與法遵","資料「去識別化」的主要目的為何？",["讓資料更容易辨識個人","降低資料直接或間接識別特定個人的可能，以保護隱私","刪除所有資料","提高資料售價"],1,"依個人資料保護法的精神，去識別化可在利用資料分析的同時保護個人隱私。"]
+];
+const N=[
+["金融科技是什麼","金融科技是技術帶動的金融創新。核心技術可以記成 ABCD：A 是人工智慧，B 是區塊鏈，C 是雲端運算，D 是大數據。"],
+["監理沙盒","依據金融科技發展與創新實驗條例，2018 年施行。讓業者在有限期間、有限範圍、風險可控下測試創新業務，暫時豁免部分法規責任。非金融業者也能申請。"],
+["RegTech 與 SupTech","RegTech 是法遵科技，業者使用。SupTech 是監理科技，監理機關使用。"],
+["開放銀行三階段","第一階段，公開資料查詢，例如產品與利率。第二階段，消費者資訊查詢，必須取得客戶同意。第三階段，交易面資訊。資料交換的核心技術是 Open API，第三方業者簡稱 TSP。"],
+["純網路銀行","2019 年核准三家：樂天、將來、連線 LINE Bank。最低實收資本額一百億元。不設實體分行，但仍受銀行法和金管會監理。"],
+["區塊鏈","特性是去中心化、不易竄改、可追溯。比特幣用工作量證明 PoW，耗能高。權益證明 PoS 比較節能，以太坊在 2022 年改用 PoS。公有鏈人人可參與，私有鏈單一機構管理，聯盟鏈多個機構共同管理。掌握過半算力就可能發動 51% 攻擊。"],
+["數位資產","穩定幣錨定法幣或資產，由私人發行。CBDC 是央行數位貨幣，零售型給民眾，批發型給金融機構大額清算。NFT 具唯一性、不可互換。DeFi 用智能合約提供金融服務。虛擬資產業者的洗錢防制主管機關是金管會。"],
+["人工智慧與大數據","大數據 3V：大量、快速、多樣，再加真實性與價值成為 5V。監督式學習用有標籤資料，例如預測違約。非監督式學習沒有標籤，例如客戶分群。強化式學習透過獎勵試誤學習。生成式 AI 要注意幻覺。聯邦學習讓資料不出門也能共同訓練。金融業用 AI 要重視公平、隱私、可解釋與問責。"],
+["雲端運算","IaaS 提供基礎設施，像主機與儲存。PaaS 提供開發平台。SaaS 直接提供軟體。"],
+["支付與借貸","電子支付機構管理條例 2021 年修正施行，把電子票證整併進來。感應式行動支付常用 NFC，另一種是 QR Code。P2P 借貸平台只做媒合，不保證本金。"],
+["財富管理與保險科技","機器人理財依演算法配置資產並自動再平衡。UBI 車險依駕駛里程與行為計價。參數型保險在地震規模或降雨量等參數達標時直接理賠。"],
+["資安與身分","零信任：永不信任，持續驗證。網路釣魚屬於社交工程，DDoS 用大量流量癱瘓服務。FIDO 以生物辨識取代密碼。eKYC 是線上認識客戶。去識別化用來保護個人隱私。"]
+];
+Q.forEach(q=>{const a=q[2][q[3]],o=q[2];for(let x=o.length-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[o[x],o[y]]=[o[y],o[x]]}q[3]=o.indexOf(a)});
+const $=id=>document.getElementById(id),L="ABCD";
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let rec=store.get("ftk-share",{}),mode="quiz",list=[],i=0,picked=null,run=0;
+const ss=window.speechSynthesis;
+if(!ss)$("nov").classList.remove("hide");
+const topics=[...new Set(Q.map(q=>q[0]))];
+$("topic").innerHTML='<option value="">全部</option>'+topics.map(t=>`<option>${t}</option>`).join("");
+let voices=[];
+const vscore=v=>(/natural|online|neural|premium|enhanced|加強|高品質/i.test(v.name)?10:0)+(/zh[-_]TW/i.test(v.lang)?5:/zh[-_]HK/i.test(v.lang)?0:2)+(/google/i.test(v.name)?2:0);
+function loadV(){if(!ss)return;voices=ss.getVoices().filter(v=>/^zh/i.test(v.lang)).sort((a,b)=>vscore(b)-vscore(a));$("voice").innerHTML=voices.length?voices.map((v,k)=>`<option value="${k}">${v.name.replace(/[<>&]/g,"")}</option>`).join(""):'<option>系統預設</option>';const saved=store.get("ftk-voice","");const k=voices.findIndex(v=>v.name===saved);if(k>=0)$("voice").value=k}
+$("voice").onchange=()=>{const v=voices[+$("voice").value];if(v)store.set("ftk-voice",v.name);stop();const id=run;say("你好，我會用這個聲音幫你複習。",id)};
+if(ss){loadV();ss.onvoiceschanged=loadV}
+$("rate").oninput=()=>{$("rv").textContent=(+$("rate").value).toFixed(1)+"×"};
+function chunks(t){return t.replace(/([。！？；])/g,"$1|").split("|").map(s=>s.trim()).filter(Boolean)}
+function speakOne(t,id){return new Promise(res=>{if(!ss||id!==run)return res();const u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";u.rate=+$("rate").value;const v=voices[+$("voice").value];if(v)u.voice=v;u.onend=u.onerror=()=>res();ss.speak(u)})}
+async function say(t,id){$("stage").classList.add("speaking");for(const c of chunks(t)){if(id!==run)break;await speakOne(c,id)}if(id===run)$("stage").classList.remove("speaking")}
+const sleep=(ms,id)=>new Promise(r=>{const s=Date.now(),f=()=>{if(id!==run||Date.now()-s>=ms)r();else setTimeout(f,100)};f()});
+function stop(){run++;if(ss)ss.cancel();$("stage").classList.remove("speaking")}
+function build(){const t=$("topic").value;
+ if(mode==="notes")list=N.map((n,k)=>k);
+ else if(mode==="wrong")list=Q.map((q,k)=>k).filter(k=>rec[k]&&rec[k].w>0);
+ else list=Q.map((q,k)=>k).filter(k=>!t||Q[k][0]===t);
+ if($("shuf").checked&&mode!=="notes")for(let a=list.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[list[a],list[b]]=[list[b],list[a]]}
+ i=0;picked=null;render()}
+function qText(q){return q[1]+"。"+q[2].map((o,k)=>"選項"+L[k]+"，"+o).join("。")+"。"}
+function render(){const b=$("body");
+ $("topic").parentElement.style.display=mode==="notes"||mode==="wrong"?"none":"";
+ $("wait").parentElement.style.display=mode==="auto"?"":"none";
+ if(!list.length){$("pos").textContent="";b.innerHTML=`<p class="q">${mode==="wrong"?"錯題本是空的，太棒了！先去做幾題吧。":"這個主題沒有題目。"}</p>`;return}
+ if(mode==="notes"){const n=N[list[i]];$("pos").textContent=`重點 ${i+1} / ${list.length}`;b.innerHTML=`<p class="q">${n[0]}</p><p class="note">${n[1]}</p>`;return}
+ const q=Q[list[i]];$("pos").textContent=`${q[0]}｜第 ${i+1} / ${list.length} 題`;
+ b.innerHTML=`<p class="q">${q[1]}</p><div class="opts">${q[2].map((o,k)=>`<button class="opt${picked===null?"":k===q[3]?" ok":k===picked?" bad":""}" data-k="${k}"><b>${L[k]}</b><span>${o}</span></button>`).join("")}</div>`+(picked===null?"":`<div class="exp"><strong>${picked===q[3]?"答對了":"答案是 "+L[q[3]]}</strong>　${q[4]}</div>`);
+ b.querySelectorAll(".opt").forEach(el=>el.onclick=()=>answer(+el.dataset.k))}
+function mark(k,ok){const r=rec[k]||{c:0,w:0};ok?r.c++:r.w++;if(ok&&mode==="wrong")r.w=0;rec[k]=r;store.set("ftk-share",rec);stats()}
+async function answer(k){if(picked!==null||mode==="auto")return;stop();const idx=list[i],q=Q[idx];picked=k;mark(idx,k===q[3]);render();const id=run;await say((k===q[3]?"答對了。":"答錯了，答案是 "+L[q[3]]+"。")+q[4],id)}
+async function play(){stop();const id=run;
+ if(!list.length)return;
+ if(mode==="notes"){while(id===run&&i<list.length){render();const n=N[list[i]];await say(n[0]+"。"+n[1],id);if(id!==run)return;await sleep(800,id);if(i<list.length-1)i++;else break}return}
+ if(mode==="auto"){while(id===run&&i<list.length){picked=null;render();const q=Q[list[i]];await say(`第 ${i+1} 題。`+qText(q),id);await sleep(+$("wait").value*1000,id);if(id!==run)return;picked=q[3];render();await say("答案是 "+L[q[3]]+"，"+q[2][q[3]]+"。"+q[4],id);if(id!==run)return;await sleep(1200,id);if(i<list.length-1)i++;else{await say("全部題目念完了，辛苦了！",id);break}}return}
+ await say(qText(Q[list[i]])+"請選擇答案。",id)}
+function go(d){stop();i=Math.max(0,Math.min(list.length-1,i+d));picked=null;render();if(mode!=="quiz"&&mode!=="wrong")return;play()}
+function stats(){const vals=Object.values(rec),c=vals.reduce((a,r)=>a+r.c,0),w=vals.reduce((a,r)=>a+r.w,0);
+ $("sDone").textContent=c+w;$("sRate").textContent=c+w?Math.round(c/(c+w)*100)+"%":"–";$("sWrong").textContent=vals.filter(r=>r.w>0).length;
+ $("bars").innerHTML=topics.map(t=>{let a=0,s=0;Q.forEach((q,k)=>{if(q[0]===t&&rec[k]){a+=rec[k].c;s+=rec[k].c+rec[k].w}});const p=s?Math.round(a/s*100):0;return`<div class="bar"><span>${t}</span><span class="t"><i style="width:${p}%"></i></span><em>${s?p+"%":"未練習"}</em></div>`}).join("")}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{stop();mode=t.dataset.m;document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x===t));build()});
+$("play").onclick=play;$("stop").onclick=stop;$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+$("topic").onchange=()=>{stop();build()};$("shuf").onchange=()=>{stop();build()};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);else if(mode==="quiz"&&"1234".includes(e.key)&&e.key)answer(+e.key-1)});
+build();stats();
+}
+</script>
+</body>
+</html>
