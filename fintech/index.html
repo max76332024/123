@@ -57,6 +57,7 @@ input[type=range]{accent-color:var(--teal);width:120px}
 .wrong li{margin:8px 0}
 .warn{color:var(--bad);font-size:14px}
 .hide{display:none}
+.tip{font-size:14px;color:var(--mut);margin:14px 0 0}
 </style>
 </head>
 <body>
@@ -88,6 +89,7 @@ input[type=range]{accent-color:var(--teal);width:120px}
 <label>聲音 <select id="voice"></select></label>
 <label><input type="checkbox" id="shuf"> 隨機順序</label>
 </div>
+<p class="tip">想要更自然的聲音：電腦請用 Edge 瀏覽器，選名稱有「Natural」的聲音，例如 HsiaoChen 或 YunJhe。iPhone 可以在「設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文」下載「美佳」的加強版或高品質版，再回來選。換聲音時會先試念一句。</p>
 </section>
 
 <div class="stats">
@@ -165,7 +167,9 @@ if(!ss)$("nov").classList.remove("hide");
 const topics=[...new Set(Q.map(q=>q[0]))];
 $("topic").innerHTML='<option value="">全部</option>'+topics.map(t=>`<option>${t}</option>`).join("");
 let voices=[];
-function loadV(){if(!ss)return;voices=ss.getVoices().filter(v=>/^zh/i.test(v.lang)).sort((a,b)=>(b.lang==="zh-TW")-(a.lang==="zh-TW"));$("voice").innerHTML=voices.length?voices.map((v,k)=>`<option value="${k}">${v.name.replace(/[<>&]/g,"")}</option>`).join(""):'<option>系統預設</option>'}
+const vscore=v=>(/natural|online|neural|premium|enhanced|加強|高品質/i.test(v.name)?10:0)+(/zh[-_]TW/i.test(v.lang)?5:/zh[-_]HK/i.test(v.lang)?0:2)+(/google/i.test(v.name)?2:0);
+function loadV(){if(!ss)return;voices=ss.getVoices().filter(v=>/^zh/i.test(v.lang)).sort((a,b)=>vscore(b)-vscore(a));$("voice").innerHTML=voices.length?voices.map((v,k)=>`<option value="${k}">${v.name.replace(/[<>&]/g,"")}</option>`).join(""):'<option>系統預設</option>';const saved=store.get("ftk-voice","");const k=voices.findIndex(v=>v.name===saved);if(k>=0)$("voice").value=k}
+$("voice").onchange=()=>{const v=voices[+$("voice").value];if(v)store.set("ftk-voice",v.name);stop();const id=run;say("你好，我會用這個聲音幫你複習。",id)};
 if(ss){loadV();ss.onvoiceschanged=loadV}
 $("rate").oninput=()=>{$("rv").textContent=(+$("rate").value).toFixed(1)+"×"};
 function chunks(t){return t.replace(/([。！？；])/g,"$1|").split("|").map(s=>s.trim()).filter(Boolean)}
@@ -179,7 +183,7 @@ function build(){const t=$("topic").value;
  else list=Q.map((q,k)=>k).filter(k=>!t||Q[k][0]===t);
  if($("shuf").checked&&mode!=="notes")for(let a=list.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[list[a],list[b]]=[list[b],list[a]]}
  i=0;picked=null;render()}
-function qText(q){return q[1]+"。"+q[2].map((o,k)=>L[k]+"，"+o).join("。")+"。"}
+function qText(q){return q[1]+"。"+q[2].map((o,k)=>"選項"+L[k]+"，"+o).join("。")+"。"}
 function render(){const b=$("body");
  $("topic").parentElement.style.display=mode==="notes"||mode==="wrong"?"none":"";
  $("wait").parentElement.style.display=mode==="auto"?"":"none";
